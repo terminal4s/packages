@@ -50,11 +50,16 @@ enum ImagePickerPhotoAssetUtil {
       let gifInfo = ImagePickerImageUtil.scaledGIFImage(
         originalImageData, maxWidth: maxWidth, maxHeight: maxHeight)
       return saveImage(withMetaData: metaData, gifInfo: gifInfo, suffix: suffix)
-    } else {
-      return saveImage(
-        withMetaData: metaData, image: image, suffix: suffix, type: type,
-        imageQuality: imageQuality)
     }
+    if type == .other, let originalImageData, maxWidth == nil, maxHeight == nil,
+      let originalSuffix = ImagePickerMetaDataUtil.originalFormatSuffix(
+        fromImageData: originalImageData)
+    {
+      return createFile(originalImageData, atPath: temporaryFilePath(originalSuffix))
+    }
+    return saveImage(
+      withMetaData: metaData, image: image, suffix: suffix, type: type,
+      imageQuality: imageQuality)
   }
 
   /// Save image with correct metadata and extension copied from image picker result info.
