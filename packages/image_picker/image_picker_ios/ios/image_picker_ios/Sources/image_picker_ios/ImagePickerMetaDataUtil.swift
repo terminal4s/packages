@@ -4,6 +4,7 @@
 
 import ImageIO
 import UIKit
+import UniformTypeIdentifiers
 
 /// MIME types recognized when reading image data.
 enum ImagePickerMIMEType: UInt {
@@ -53,6 +54,18 @@ enum ImagePickerMetaDataUtil {
     default:
       return nil
     }
+  }
+
+  // webp 등 `.other` 로 분류되는 포맷을 JPEG 로 강제 변환하지 않고 원본 그대로 전달하게 수정
+  static func originalFormatSuffix(fromImageData imageData: Data) -> String? {
+    guard let source = CGImageSourceCreateWithData(imageData as CFData, nil),
+      let utiString = CGImageSourceGetType(source),
+      let utType = UTType(utiString as String),
+      let fileExtension = utType.preferredFilenameExtension
+    else {
+      return nil
+    }
+    return "." + fileExtension
   }
 
   static func getMetaData(fromImageData imageData: Data) -> [String: Any]? {
